@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Notícia+ - informação, atualidade e análise.">
+  <title>Notícia+ | Informação em destaque</title>
+  <style>
+    :root{--ink:#142033;--muted:#687386;--paper:#f4f6f9;--white:#fff;--accent:#e64b35;--line:#e6eaf0}
+    *{box-sizing:border-box} body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,Arial,sans-serif}
+    a{color:inherit;text-decoration:none}.wrap{width:min(1120px,92%);margin:auto}
+    .topline{background:#101a2b;color:#cbd3df;font-size:12px;padding:9px 0}
+    .topline .wrap{display:flex;justify-content:space-between;gap:12px}
+    header{background:var(--white);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+    .head{display:flex;align-items:center;justify-content:space-between;padding:19px 0;gap:20px}
+    .logo{font-size:29px;font-weight:900;letter-spacing:-1.5px}.logo span{color:var(--accent)}
+    .tagline{font-size:12px;color:var(--muted);margin-top:3px}
+    nav{display:flex;gap:20px;flex-wrap:wrap;font-size:14px;font-weight:700}
+    nav a:hover,.category:hover{color:var(--accent)}
+    .search{display:flex;gap:7px}.search input{width:170px;padding:10px 12px;border:1px solid var(--line);border-radius:7px;font-size:13px}
+    .search button,.btn{border:0;border-radius:7px;background:var(--ink);color:#fff;padding:10px 13px;font-weight:700;cursor:pointer}
+    .breaking{background:var(--accent);color:white;padding:10px 0;font-size:13px}
+    .breaking b{margin-right:12px}
+    main{padding:30px 0 55px}
+    .section-title{display:flex;align-items:center;justify-content:space-between;margin:0 0 17px}
+    .section-title h2{font-size:19px;margin:0;letter-spacing:-.4px}.section-title small{color:var(--muted)}
+    .hero{display:grid;grid-template-columns:1.55fr 1fr;gap:18px;margin-bottom:34px}
+    .hero-main,.hero-side article,.card{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+    .hero-main{position:relative;min-height:360px;display:flex;align-items:end;color:white;background:linear-gradient(0deg,rgba(8,15,27,.92),rgba(8,15,27,.02) 75%),url('https://images.unsplash.com/photo-1504711434969-e33886168f5c?auto=format&fit=crop&w=1400&q=85') center/cover}
+    .hero-copy{padding:28px;max-width:650px}.pill{display:inline-block;background:var(--accent);color:white;padding:5px 9px;border-radius:4px;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.7px}
+    .hero h1{font-size:clamp(27px,4vw,43px);line-height:1.08;margin:12px 0}.meta{font-size:12px;opacity:.8}
+    .hero-side{display:grid;gap:18px}.hero-side article{display:grid;grid-template-columns:42% 1fr;min-height:170px}
+    .thumb{background-size:cover;background-position:center;min-height:145px}
+    .side-copy{padding:16px}.side-copy h3{font-size:17px;line-height:1.25;margin:9px 0}
+    .label{font-size:10px;font-weight:800;color:var(--accent);text-transform:uppercase;letter-spacing:.7px}
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+    .card img{width:100%;height:170px;object-fit:cover;display:block}.card-copy{padding:17px}
+    .card h3{font-size:18px;line-height:1.25;margin:8px 0}.card p{font-size:13px;color:var(--muted);line-height:1.5;margin:8px 0 12px}
+    .card .meta{color:var(--muted);opacity:1}
+    .empty{display:none;background:white;border:1px solid var(--line);padding:24px;border-radius:10px;color:var(--muted)}
+    .demo-note{font-size:12px;color:#7b8492;background:#fff7e9;border:1px solid #f3dfb8;padding:12px 14px;border-radius:8px;margin:0 0 22px}
+    footer{background:#101a2b;color:#d4dbe5;padding:30px 0;font-size:13px}
+    footer .foot{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+    @media(max-width:800px){.head{align-items:flex-start;flex-wrap:wrap}.hero{grid-template-columns:1fr}.hero-main{min-height:330px}.grid{grid-template-columns:repeat(2,1fr)}nav{order:3;width:100%}}
+    @media(max-width:540px){.topline .wrap{display:block}.topline span:last-child{display:none}.search{width:100%}.search input{flex:1}.hero-side article{min-height:145px}.grid{grid-template-columns:1fr}.hero-copy{padding:20px}.hero-main{min-height:300px}}
+  </style>
+</head>
+<body>
+  <div class="topline"><div class="wrap"><span>INFORMAÇÃO • ATUALIDADE • ANÁLISE</span><span id="today"></span></div></div>
+  <header>
+    <div class="wrap head">
+      <div><a class="logo" href="#">NOTÍCIA<span>+</span></a><div class="tagline">O que importa, em um só lugar.</div></div>
+      <nav aria-label="Categorias">
+        <a href="#ultimas" data-filter="Todas">Início</a><a href="#ultimas" data-filter="Brasil">Brasil</a>
+        <a href="#ultimas" data-filter="Mundo">Mundo</a><a href="#ultimas" data-filter="Esportes">Esportes</a>
+        <a href="#ultimas" data-filter="Tecnologia">Tecnologia</a><a href="#ultimas" data-filter="Cultura">Cultura</a>
+      </nav>
+      <form class="search" id="searchForm"><input id="searchInput" type="search" placeholder="Buscar notícias..." aria-label="Buscar notícias"><button>Buscar</button></form>
+    </div>
+  </header>
+  <div class="breaking"><div class="wrap"><b>GIRO DE NOTÍCIAS</b> Acompanhe os principais assuntos do dia no Notícia+.</div></div>
+  <main class="wrap">
+    <p class="demo-note"><strong>Versão inicial:</strong> este portal é um modelo demonstrativo. As manchetes abaixo são exemplos fictícios, não notícias reais. Você poderá substituí-las por conteúdo apurado e atualizado.</p>
+    <div class="section-title"><h2>Em destaque</h2><small>Seleção da redação</small></div>
+    <section class="hero">
+      <article class="hero-main">
+        <div class="hero-copy"><span class="pill">Especial</span><h1>Como as cidades estão se preparando para os desafios do futuro</h1><div class="meta">Reportagem especial · 5 min de leitura</div></div>
+      </article>
+      <div class="hero-side">
+        <article><div class="thumb" style="background-image:url('https://images.unsplash.com/photo-1529107386315-e1a2ed48a620?auto=format&fit=crop&w=700&q=80')"></div><div class="side-copy"><div class="label">Brasil</div><h3>Projetos comunitários colocam a participação cidadã em foco</h3><div class="meta">Análise · 4 min</div></div></article>
+        <article><div class="thumb" style="background-image:url('https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=700&q=80')"></div><div class="side-copy"><div class="label">Tecnologia</div><h3>Novas ferramentas digitais transformam a rotina de estudantes</h3><div class="meta">Tecnologia · 3 min</div></div></article>
+      </div>
+    </section>
+    <section id="ultimas">
+      <div class="section-title"><h2 id="listTitle">Últimas notícias</h2><small id="resultCount">6 matérias</small></div>
+      <div class="grid" id="newsGrid">
+        <article class="card" data-category="Brasil" data-search="mobilidade transporte cidades brasil">
+          <img src="https://images.unsplash.com/photo-1449824913935-59a10b8d2000?auto=format&fit=crop&w=800&q=80" alt="Vista urbana de uma cidade">
+          <div class="card-copy"><div class="label">Brasil</div><h3>Mobilidade urbana: caminhos para cidades mais acessíveis</h3><p>Um exemplo de pauta sobre transporte, planejamento e qualidade de vida.</p><div class="meta">Exemplo editorial · 4 min de leitura</div></div>
+        </article>
+        <article class="card" data-category="Mundo" data-search="meio ambiente sustentabilidade mundo">
+          <img src="https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=800&q=80" alt="Paisagem natural com montanhas">
+          <div class="card-copy"><div class="label">Mundo</div><h3>Meio ambiente ganha espaço no debate internacional</h3><p>Uma pauta demonstrativa sobre sustentabilidade e cooperação entre países.</p><div class="meta">Exemplo editorial · 5 min de leitura</div></div>
+        </article>
+        <article class="card" data-category="Esportes" data-search="esportes formação jovens atletas">
+          <img src="https://images.unsplash.com/photo-1469145225-4f5e4f1c9f5b?auto=format&fit=crop&w=800&q=80" alt="Estádio esportivo">
+          <div class="card-copy"><div class="label">Esportes</div><h3>Formação de jovens atletas além das competições</h3><p>Como projetos esportivos podem contribuir com a comunidade.</p><div class="meta">Exemplo editorial · 3 min de leitura</div></div>
+        </article>
+        <article class="card" data-category="Tecnologia" data-search="inteligência artificial educação tecnologia">
+          <img src="https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=800&q=80" alt="Imagem abstrata de inteligência artificial">
+          <div class="card-copy"><div class="label">Tecnologia</div><h3>Inteligência artificial abre novas conversas na educação</h3><p>Uma introdução aos usos, oportunidades e questões dessa tecnologia.</p><div class="meta">Exemplo editorial · 6 min de leitura</div></div>
+        </article>
+        <article class="card" data-category="Cultura" data-search="cultura leitura bibliotecas livros">
+          <img src="https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=800&q=80" alt="Estantes de uma biblioteca">
+          <div class="card-copy"><div class="label">Cultura</div><h3>Bibliotecas renovam iniciativas para aproximar leitores</h3><p>Projetos de leitura e espaços culturais em transformação.</p><div class="meta">Exemplo editorial · 4 min de leitura</div></div>
+        </article>
+        <article class="card" data-category="Brasil" data-search="ciência pesquisa universidades brasil">
+          <img src="https://images.unsplash.com/photo-1532094349884-543bc11b234d?auto=format&fit=crop&w=800&q=80" alt="Pesquisadora em laboratório">
+          <div class="card-copy"><div class="label">Brasil</div><h3>Universidades aproximam pesquisa e problemas do cotidiano</h3><p>Como a produção científica pode dialogar com a sociedade.</p><div class="meta">Exemplo editorial · 5 min de leitura</div></div>
+        </article>
+      </div>
+      <div class="empty" id="empty">Nenhuma notícia encontrada. Tente outro termo ou categoria.</div>
+    </section>
+  </main>
+  <footer><div class="wrap foot"><div><div class="logo" style="color:#fff">NOTÍCIA<span>+</span></div><p>Informação com contexto. Um projeto independente em construção.</p></div><div>© <span id="year"></span> Notícia+. Projeto demonstrativo.</div></div></footer>
+  <script>
+    const cards=[...document.querySelectorAll('.card')];
+    const input=document.getElementById('searchInput');
+    const empty=document.getElementById('empty');
+    const count=document.getElementById('resultCount');
+    const title=document.getElementById('listTitle');
+    let active='Todas';
+    function filterNews(){
+      const q=input.value.trim().toLocaleLowerCase('pt-BR');
+      let shown=0;
+      cards.forEach(card=>{
+        const category=card.dataset.category;
+        const text=(card.innerText+' '+card.dataset.search).toLocaleLowerCase('pt-BR');
+        const visible=(active==='Todas'||category===active)&&(!q||text.includes(q));
+        card.style.display=visible?'':'none';
+        if(visible) shown++;
+      });
+      empty.style.display=shown?'none':'block';
+      count.textContent=shown+(shown===1?' matéria':' matérias');
+      title.textContent=active==='Todas'?'Últimas notícias':active;
+    }
+    document.querySelectorAll('nav a[data-filter]').forEach(link=>{
+      link.addEventListener('click',()=>{active=link.dataset.filter;filterNews()});
+    });
+    document.getElementById('searchForm').addEventListener('submit',e=>{e.preventDefault();filterNews()});
+    input.addEventListener('input',filterNews);
+    const now=new Date();
+    document.getElementById('today').textContent=now.toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long',year:'numeric'});
+    document.getElementById('year').textContent=now.getFullYear();
+  </script>
+</body>
+</html>
