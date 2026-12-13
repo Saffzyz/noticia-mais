@@ -18,8 +18,8 @@
 </main>
 <script>
 /* Troque pelos dados do Supabase. Use somente Project URL e chave publishable/anon. Nunca use service_role/secret. */
-const SUPABASE_URL="COLE_AQUI_SUA_PROJECT_URL";
-const SUPABASE_ANON_KEY="COLE_AQUI_SUA_PUBLISHABLE_OU_ANON_KEY";
+const SUPABASE_URL="https://abcdefgh.supabase.co";
+const SUPABASE_ANON_KEY="sb_publishable_EXEMPLO";
 const configured=!SUPABASE_URL.startsWith("COLE_AQUI")&&!SUPABASE_ANON_KEY.startsWith("COLE_AQUI");
 const db=configured?window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY):null;
 const $=id=>document.getElementById(id);
