@@ -160,6 +160,12 @@ card.addEventListener("click", () => {
 
 function createSideNews(news) {
   const article = document.createElement("article");
+  article.style.cursor = "pointer";
+
+article.addEventListener("click", () => {
+  window.location.href = "noticia.html?id=" +
+    encodeURIComponent(news.id);
+});
   const thumb = document.createElement("div");
   thumb.className = "thumb";
 
