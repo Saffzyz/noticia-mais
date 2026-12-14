@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Notícia | NOTÍCIA+</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6f9;color:#142033;font-family:Arial,sans-serif}
+header{background:#101a2b;color:white;padding:20px 5%;font-size:25px;font-weight:bold}
+header span{color:#e64b35}
+main{max-width:850px;width:92%;margin:35px auto;background:white;padding:25px;border-radius:12px}
+a{color:#e64b35;text-decoration:none;font-weight:bold}
+img{width:100%;max-height:430px;object-fit:cover;border-radius:10px;margin-top:20px}
+h1{font-size:34px;line-height:1.2}
+.meta{color:#687386;font-size:13px;margin:15px 0}
+#content{font-size:18px;line-height:1.8;white-space:pre-wrap}
+.error{padding:25px;color:#687386}
+@media(max-width:550px){h1{font-size:26px}main{padding:18px}}
+</style>
+</head>
+<body>
+
+<header>NOTÍCIA<span>+</span></header>
+
+<main id="article">
+<p>Carregando notícia...</p>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL="COLOQUE_A_URL_DO_SEU_SUPABASE";
+const SUPABASE_ANON_KEY="COLOQUE_SUA_CHAVE_PUBLISHABLE";
+
+const db=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+
+async function carregarNoticia(){
+  const id=new URLSearchParams(location.search).get("id");
+  const area=document.getElementById("article");
+
+  if(!id){
+    area.textContent="Notícia não encontrada.";
+    return;
+  }
+
+  const {data,error}=await db
+    .from("news")
+    .select("*")
+    .eq("id",id)
+    .eq("status","published")
+    .single();
+
+  if(error||!data){
+    area.textContent="Não foi possível encontrar esta notícia.";
+    return;
+  }
+
+  document.title=data.title+" | NOTÍCIA+";
+
+  const voltar=document.createElement("a");
+  voltar.href="index.html";
+  voltar.textContent="← Voltar para notícias";
+
+  const categoria=document.createElement("div");
+  categoria.className="meta";
+  categoria.textContent=data.category;
+
+  const titulo=document.createElement("h1");
+  titulo.textContent=data.title;
+
+  const dataTexto=document.createElement("div");
+  dataTexto.className="meta";
+  dataTexto.textContent=data.published_at
+    ? new Date(data.published_at).toLocaleDateString("pt-BR")
+    : "";
+
+  area.replaceChildren(voltar,categoria,titulo,dataTexto);
+
+  if(data.image_url){
+    const imagem=document.createElement("img");
+    imagem.src=data.image_url;
+    imagem.alt=data.title;
+    area.appendChild(imagem);
+  }
+
+  const texto=document.createElement("p");
+  texto.id="content";
+  texto.textContent=data.content;
+  area.appendChild(texto);
+}
+
+carregarNoticia();
+</script>
+</body>
+</html>
