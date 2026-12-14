@@ -20,6 +20,12 @@
 
 const SUPABASE_URL="https://ibkzuokhxqmcqwrpdnhi.supabase.co";
 const SUPABASE_ANON_KEY="sb_publishable_RNECpXGR_ub0GfTVCVe23w_yAVRyzUh";
+  const db = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_ANON_KEY
+);
+
+const configured = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
 const $=id=>document.getElementById(id);
 function msg(t){$("message").textContent=t;$("message").classList.remove("hidden")}
 function clearMsg(){$("message").classList.add("hidden")}
