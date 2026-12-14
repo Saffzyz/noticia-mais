@@ -117,6 +117,12 @@ function safeImage(url) {
 function createCard(news) {
   const card = document.createElement("article");
   card.className = "card";
+  card.style.cursor = "pointer";
+
+card.addEventListener("click", () => {
+  window.location.href = "noticia.html?id=" +
+    encodeURIComponent(news.id);
+});
   card.dataset.category = news.category || "";
 
   const img = document.createElement("img");
