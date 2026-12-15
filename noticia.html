@@ -89,6 +89,15 @@ async function carregarNoticia(){
     : "";
 
   area.replaceChildren(voltar,categoria,titulo,dataTexto);
+  const compartilhar = document.createElement("a");
+compartilhar.className = "share-button";
+compartilhar.textContent = "WhatsApp | Compartilhar notícia";
+compartilhar.href = "https://wa.me/?text=" +
+  encodeURIComponent(data.title + " " + location.href);
+compartilhar.target = "_blank";
+compartilhar.rel = "noopener noreferrer";
+
+area.appendChild(compartilhar);
 
   if(data.image_url){
     const imagem=document.createElement("img");
