@@ -21,38 +21,32 @@ label{display:block;font-size:13px;font-weight:bold;margin:14px 0 6px}
 input,textarea,select{width:100%;padding:12px;border:1px solid #d8dee8;border-radius:8px;font:inherit}
 textarea{min-height:160px}
 button{padding:11px 15px;border:0;border-radius:8px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}
 .primary{background:#e64b35;color:white}
 .secondary{background:#e9edf3;color:#142033}
 .danger{background:#fff0ed;color:#b52f20}
+.success{background:#e7f7ed;color:#18733b}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
 .hidden{display:none!important}
 .message{padding:12px;background:#edf5ff;border-radius:8px;margin-top:12px;font-size:13px;white-space:pre-wrap}
 .item{border-top:1px solid #e3e8ef;padding:14px 0;display:flex;justify-content:space-between;gap:12px;align-items:center}
 .item h3{font-size:15px;margin:0 0 5px}
 .tag{font-size:11px;color:#687386}
-
-.stats-grid{
-display:grid;
-grid-template-columns:repeat(3,1fr);
-gap:12px;
-margin:20px 0;
-}
-.stat-card{
-background:#f3f5f8;
-padding:18px;
-border-radius:10px;
-}
-.stat-card span{
-display:block;
-color:#687386;
-font-size:12px;
-margin-bottom:10px;
-}
-.stat-card strong{
-font-size:25px;
-color:#e64b35;
-}
-
+.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0}
+.stat-card{background:#f3f5f8;padding:18px;border-radius:10px}
+.stat-card span{display:block;color:#687386;font-size:12px;margin-bottom:10px}
+.stat-card strong{font-size:25px;color:#e64b35}
+.comment-card{border:1px solid #e3e8ef;border-radius:10px;padding:15px;margin-top:12px}
+.comment-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.comment-name{font-weight:bold;font-size:15px}
+.comment-date{font-size:11px;color:#687386}
+.comment-content{font-size:14px;line-height:1.6;margin:12px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.comment-news{font-size:12px;color:#687386;margin-top:6px}
+.status{display:inline-block;font-size:11px;font-weight:bold;padding:5px 8px;border-radius:20px}
+.status-pending{background:#fff4d9;color:#8b6100}
+.status-approved{background:#e7f7ed;color:#18733b}
+.status-rejected{background:#fff0ed;color:#b52f20}
+.comment-actions{display:flex;gap:8px;flex-wrap:wrap}
 @media(max-width:550px){
 .panel{padding:16px}
 .item{align-items:flex-start;flex-direction:column}
@@ -68,7 +62,7 @@ color:#e64b35;
 
 <section class="panel">
 <h1>Painel administrativo</h1>
-<p class="muted">Entre com sua conta de administrador para gerenciar as publicações.</p>
+<p class="muted">Entre com sua conta de administrador para gerenciar as publicações e os comentários.</p>
 
 <div id="loginArea">
 <label>E-mail</label>
@@ -140,12 +134,10 @@ color:#e64b35;
 <span>Notícias publicadas</span>
 <strong id="totalNews">0</strong>
 </div>
-
 <div class="stat-card">
 <span>Visualizações totais</span>
 <strong id="totalViews">0</strong>
 </div>
-
 <div class="stat-card">
 <span>Média por notícia</span>
 <strong id="averageViews">0</strong>
@@ -154,6 +146,22 @@ color:#e64b35;
 
 <h2 style="margin-top:25px">🏆 Notícias mais lidas</h2>
 <div id="topNews"></div>
+</section>
+
+<!-- MODERAÇÃO DE COMENTÁRIOS -->
+<section id="commentsArea" class="panel hidden">
+<h2>💬 Moderação de comentários</h2>
+<p class="muted">
+Revise os comentários enviados pelos leitores. Somente comentários aprovados aparecem nas notícias.
+</p>
+
+<div class="actions">
+<button class="secondary" id="refreshComments">Atualizar comentários</button>
+</div>
+
+<div id="commentsList">
+<p class="muted">Carregando comentários...</p>
+</div>
 </section>
 
 </main>
@@ -185,11 +193,13 @@ $("userArea").classList.toggle("hidden",!user);
 $("editor").classList.toggle("hidden",!user);
 $("listArea").classList.toggle("hidden",!user);
 $("statsArea").classList.toggle("hidden",!user);
+$("commentsArea").classList.toggle("hidden",!user);
 
 if(user){
 $("who").textContent="Conectado como "+user.email;
 loadNews();
 loadStats();
+loadComments();
 }
 }
 
@@ -207,7 +217,7 @@ const {data,error}=await db
 .order("created_at",{ascending:false});
 
 if(error){
-msg("Erro ao carregar: "+error.message);
+msg("Erro ao carregar notícias: "+error.message);
 return;
 }
 
@@ -378,6 +388,174 @@ ranking.appendChild(item);
 });
 }
 
+/* =================================
+   MODERAÇÃO DE COMENTÁRIOS
+================================= */
+
+async function loadComments(){
+const list=$("commentsList");
+list.textContent="Carregando comentários...";
+
+const {data:comments,error}=await db
+.from("comments")
+.select("*")
+.order("created_at",{ascending:false});
+
+if(error){
+list.textContent="Não foi possível carregar os comentários: "+error.message;
+return;
+}
+
+if(!comments || comments.length===0){
+list.textContent="Nenhum comentário foi enviado ainda.";
+return;
+}
+
+/* Buscar títulos das notícias */
+const {data:newsData}=await db
+.from("news")
+.select("id,title");
+
+const newsTitles={};
+
+(newsData||[]).forEach(n=>{
+newsTitles[String(n.id)]=n.title;
+});
+
+list.innerHTML="";
+
+/* Pendentes primeiro */
+comments.sort((a,b)=>{
+const priority={pending:0,approved:1,rejected:2};
+const difference=(priority[a.status]??3)-(priority[b.status]??3);
+
+if(difference!==0)return difference;
+
+return new Date(b.created_at)-new Date(a.created_at);
+});
+
+comments.forEach(comment=>{
+const card=document.createElement("div");
+card.className="comment-card";
+
+const head=document.createElement("div");
+head.className="comment-head";
+
+const name=document.createElement("div");
+name.className="comment-name";
+name.textContent=comment.name;
+
+const status=document.createElement("span");
+status.className="status";
+
+if(comment.status==="pending"){
+status.classList.add("status-pending");
+status.textContent="Pendente";
+}else if(comment.status==="approved"){
+status.classList.add("status-approved");
+status.textContent="Aprovado";
+}else{
+status.classList.add("status-rejected");
+status.textContent="Rejeitado";
+}
+
+head.append(name,status);
+
+const date=document.createElement("div");
+date.className="comment-date";
+
+const parsedDate=new Date(comment.created_at);
+date.textContent=Number.isNaN(parsedDate.getTime())
+?"Data não disponível"
+:parsedDate.toLocaleString("pt-BR");
+
+const content=document.createElement("p");
+content.className="comment-content";
+content.textContent=comment.content;
+
+const news=document.createElement("div");
+news.className="comment-news";
+news.textContent="Notícia: "+
+(newsTitles[String(comment.news_id)]||"Notícia não encontrada");
+
+const buttons=document.createElement("div");
+buttons.className="comment-actions";
+
+if(comment.status!=="approved"){
+const approve=document.createElement("button");
+approve.className="success";
+approve.textContent="Aprovar";
+approve.onclick=()=>changeCommentStatus(comment.id,"approved");
+buttons.appendChild(approve);
+}
+
+if(comment.status!=="rejected"){
+const reject=document.createElement("button");
+reject.className="secondary";
+reject.textContent="Rejeitar";
+reject.onclick=()=>changeCommentStatus(comment.id,"rejected");
+buttons.appendChild(reject);
+}
+
+const del=document.createElement("button");
+del.className="danger";
+del.textContent="Excluir";
+del.onclick=()=>deleteComment(comment.id);
+
+buttons.appendChild(del);
+
+card.append(head,date,content,news,buttons);
+list.appendChild(card);
+});
+}
+
+async function changeCommentStatus(id,status){
+const action=status==="approved"?"aprovar":"rejeitar";
+
+if(!confirm("Deseja realmente "+action+" este comentário?")){
+return;
+}
+
+const {error}=await db
+.from("comments")
+.update({status:status})
+.eq("id",id);
+
+if(error){
+msg("Erro ao atualizar comentário: "+error.message);
+return;
+}
+
+msg(status==="approved"
+?"Comentário aprovado! Ele já pode aparecer na notícia."
+:"Comentário rejeitado.");
+
+await loadComments();
+}
+
+async function deleteComment(id){
+if(!confirm("Tem certeza que deseja excluir este comentário definitivamente?")){
+return;
+}
+
+const {error}=await db
+.from("comments")
+.delete()
+.eq("id",id);
+
+if(error){
+msg("Erro ao excluir comentário: "+error.message);
+return;
+}
+
+msg("Comentário excluído.");
+await loadComments();
+}
+
+/* =================================
+   LOGIN E EVENTOS
+================================= */
+
 $("loginBtn").onclick=async()=>{
 clearMsg();
 
@@ -409,6 +587,11 @@ msg("Você saiu da conta.");
 $("publishBtn").onclick=()=>save("published");
 $("draftBtn").onclick=()=>save("draft");
 $("cancelEdit").onclick=resetForm;
+
+$("refreshComments").onclick=async()=>{
+await loadComments();
+msg("Lista de comentários atualizada.");
+};
 
 (async()=>{
 if(!configured){
