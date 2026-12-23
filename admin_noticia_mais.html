@@ -1,174 +1,423 @@
+
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin | NOTÍCIA+</title>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin | NOTÍCIA+</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  .stats-grid{
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:12px;
-  margin:20px 0;
-}
 
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f5f8;color:#142033;font:16px Arial}
+header{background:#101a2b;color:white;padding:18px 5%;font-size:23px;font-weight:bold}
+header span{color:#e64b35}
+main{max-width:850px;width:92%;margin:28px auto}
+.panel{background:white;border:1px solid #e3e8ef;border-radius:12px;padding:22px;margin-bottom:18px}
+h1{font-size:25px;margin:0 0 8px}
+h2{font-size:19px;margin:0 0 15px}
+.muted{font-size:13px;color:#687386;line-height:1.5}
+label{display:block;font-size:13px;font-weight:bold;margin:14px 0 6px}
+input,textarea,select{width:100%;padding:12px;border:1px solid #d8dee8;border-radius:8px;font:inherit}
+textarea{min-height:160px}
+button{padding:11px 15px;border:0;border-radius:8px;font-weight:bold;cursor:pointer}
+.primary{background:#e64b35;color:white}
+.secondary{background:#e9edf3;color:#142033}
+.danger{background:#fff0ed;color:#b52f20}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
+.hidden{display:none!important}
+.message{padding:12px;background:#edf5ff;border-radius:8px;margin-top:12px;font-size:13px;white-space:pre-wrap}
+.item{border-top:1px solid #e3e8ef;padding:14px 0;display:flex;justify-content:space-between;gap:12px;align-items:center}
+.item h3{font-size:15px;margin:0 0 5px}
+.tag{font-size:11px;color:#687386}
+
+.stats-grid{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:12px;
+margin:20px 0;
+}
 .stat-card{
-  background:#f3f5f8;
-  padding:18px;
-  border-radius:10px;
+background:#f3f5f8;
+padding:18px;
+border-radius:10px;
 }
-
 .stat-card span{
-  display:block;
-  color:#687386;
-  font-size:12px;
-  margin-bottom:10px;
+display:block;
+color:#687386;
+font-size:12px;
+margin-bottom:10px;
 }
-
 .stat-card strong{
-  font-size:25px;
-  color:#e64b35;
+font-size:25px;
+color:#e64b35;
 }
 
 @media(max-width:550px){
-  .stats-grid{
-    grid-template-columns:1fr;
-  }
+.panel{padding:16px}
+.item{align-items:flex-start;flex-direction:column}
+.stats-grid{grid-template-columns:1fr}
 }
-<style>
-*{box-sizing:border-box}body{margin:0;background:#f3f5f8;color:#142033;font:16px Arial}header{background:#101a2b;color:white;padding:18px 5%;font-size:23px;font-weight:bold}header span{color:#e64b35}main{max-width:850px;width:92%;margin:28px auto}.panel{background:white;border:1px solid #e3e8ef;border-radius:12px;padding:22px;margin-bottom:18px}h1{font-size:25px;margin:0 0 8px}h2{font-size:19px;margin:0 0 15px}.muted{font-size:13px;color:#687386;line-height:1.5}label{display:block;font-size:13px;font-weight:bold;margin:14px 0 6px}input,textarea,select{width:100%;padding:12px;border:1px solid #d8dee8;border-radius:8px;font:inherit}textarea{min-height:160px}button{padding:11px 15px;border:0;border-radius:8px;font-weight:bold;cursor:pointer}.primary{background:#e64b35;color:white}.secondary{background:#e9edf3;color:#142033}.danger{background:#fff0ed;color:#b52f20}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}.hidden{display:none!important}.message{padding:12px;background:#edf5ff;border-radius:8px;margin-top:12px;font-size:13px;white-space:pre-wrap}.item{border-top:1px solid #e3e8ef;padding:14px 0;display:flex;justify-content:space-between;gap:12px;align-items:center}.item h3{font-size:15px;margin:0 0 5px}.tag{font-size:11px;color:#687386}@media(max-width:550px){.panel{padding:16px}.item{align-items:flex-start;flex-direction:column}}
-</style></head><body>
-<header>NOTÍCIA<span>+</span> <small>/ Administração</small></header><main>
-<section class="panel"><h1>Painel administrativo</h1><p class="muted">Entre com sua conta de administrador para gerenciar as publicações.</p>
-<div id="loginArea"><label>E-mail</label><input id="email" type="email" autocomplete="username"><label>Senha</label><input id="password" type="password" autocomplete="current-password"><div class="actions"><button class="primary" id="loginBtn">Entrar</button></div></div>
-<div id="userArea" class="hidden"><p id="who" class="muted"></p><button class="secondary" id="logoutBtn">Sair</button></div><div id="message" class="message hidden"></div></section>
-<section id="editor" class="panel hidden"><h2 id="formTitle">Nova notícia</h2><form id="newsForm"><input id="newsId" type="hidden">
-<label>Título</label><input id="title" maxlength="180" required placeholder="Escreva a manchete">
-<label>Categoria</label><select id="category" required><option value="">Selecione</option><option>Brasil</option><option>Mundo</option><option>Esportes</option><option>Tecnologia</option><option>Cultura</option><option>Política</option><option>Entretenimento</option></select>
-<label>URL da imagem (opcional)</label><input id="image" type="url" placeholder="https://...">
-<label>Texto da notícia</label><textarea id="content" required placeholder="Escreva o conteúdo apurado..."></textarea>
-<div class="actions"><button class="primary" type="button" id="publishBtn">Publicar notícia</button><button class="secondary" type="button" id="draftBtn">Salvar rascunho</button><button class="secondary hidden" type="button" id="cancelEdit">Cancelar edição</button></div></form></section>
-<section id="listArea" class="panel hidden"><h2>Suas notícias</h2><p class="muted">Publicações e rascunhos da sua conta.</p><div id="newsList"></div></section>
-  <section id="statsArea" class="panel hidden">
-  <h2>Estatísticas do NOTÍCIA+</h2>
-  <p class="muted">Acompanhe o desempenho das suas publicações.</p>
+</style>
+</head>
 
-  <div class="stats-grid">
-    <div class="stat-card">
-      <span>Notícias publicadas</span>
-      <strong id="totalNews">0</strong>
-    </div>
+<body>
+<header>NOTÍCIA<span>+</span> <small>/ Administração</small></header>
 
-    <div class="stat-card">
-      <span>Visualizações totais</span>
-      <strong id="totalViews">0</strong>
-    </div>
+<main>
 
-    <div class="stat-card">
-      <span>Média por notícia</span>
-      <strong id="averageViews">0</strong>
-    </div>
-  </div>
+<section class="panel">
+<h1>Painel administrativo</h1>
+<p class="muted">Entre com sua conta de administrador para gerenciar as publicações.</p>
 
-  <h2 style="margin-top:25px">🏆 Notícias mais lidas</h2>
-  <div id="topNews"></div>
+<div id="loginArea">
+<label>E-mail</label>
+<input id="email" type="email" autocomplete="username">
+
+<label>Senha</label>
+<input id="password" type="password" autocomplete="current-password">
+
+<div class="actions">
+<button class="primary" id="loginBtn">Entrar</button>
+</div>
+</div>
+
+<div id="userArea" class="hidden">
+<p id="who" class="muted"></p>
+<button class="secondary" id="logoutBtn">Sair</button>
+</div>
+
+<div id="message" class="message hidden"></div>
 </section>
-</main>
-<script>
 
+<section id="editor" class="panel hidden">
+<h2 id="formTitle">Nova notícia</h2>
+
+<form id="newsForm">
+<input id="newsId" type="hidden">
+
+<label>Título</label>
+<input id="title" maxlength="180" required placeholder="Escreva a manchete">
+
+<label>Categoria</label>
+<select id="category" required>
+<option value="">Selecione</option>
+<option>Brasil</option>
+<option>Mundo</option>
+<option>Esportes</option>
+<option>Tecnologia</option>
+<option>Cultura</option>
+<option>Política</option>
+<option>Entretenimento</option>
+</select>
+
+<label>URL da imagem (opcional)</label>
+<input id="image" type="url" placeholder="https://...">
+
+<label>Texto da notícia</label>
+<textarea id="content" required placeholder="Escreva o conteúdo apurado..."></textarea>
+
+<div class="actions">
+<button class="primary" type="button" id="publishBtn">Publicar notícia</button>
+<button class="secondary" type="button" id="draftBtn">Salvar rascunho</button>
+<button class="secondary hidden" type="button" id="cancelEdit">Cancelar edição</button>
+</div>
+</form>
+</section>
+
+<section id="listArea" class="panel hidden">
+<h2>Suas notícias</h2>
+<p class="muted">Publicações e rascunhos da sua conta.</p>
+<div id="newsList"></div>
+</section>
+
+<section id="statsArea" class="panel hidden">
+<h2>Estatísticas do NOTÍCIA+</h2>
+<p class="muted">Acompanhe o desempenho das suas publicações.</p>
+
+<div class="stats-grid">
+<div class="stat-card">
+<span>Notícias publicadas</span>
+<strong id="totalNews">0</strong>
+</div>
+
+<div class="stat-card">
+<span>Visualizações totais</span>
+<strong id="totalViews">0</strong>
+</div>
+
+<div class="stat-card">
+<span>Média por notícia</span>
+<strong id="averageViews">0</strong>
+</div>
+</div>
+
+<h2 style="margin-top:25px">🏆 Notícias mais lidas</h2>
+<div id="topNews"></div>
+</section>
+
+</main>
+
+<script>
 const SUPABASE_URL="https://ibkzuokhxqmcqwrpdnhi.supabase.co";
 const SUPABASE_ANON_KEY="sb_publishable_RNECpXGR_ub0GfTVCVe23w_yAVRyzUh";
-  const db = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_ANON_KEY
+
+const db=window.supabase.createClient(
+SUPABASE_URL,
+SUPABASE_ANON_KEY
 );
 
-const configured = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
+const configured=Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
 const $=id=>document.getElementById(id);
-function msg(t){$("message").textContent=t;$("message").classList.remove("hidden")}
-function clearMsg(){$("message").classList.add("hidden")}
-function sessionUI(user){
-  $("loginArea").classList.toggle("hidden",!!user);
-  $("userArea").classList.toggle("hidden",!user);
-  $("editor").classList.toggle("hidden",!user);
-  $("listArea").classList.toggle("hidden",!user);
-  $("statsArea").classList.toggle("hidden",!user);
 
-  if(user){
-    $("who").textContent="Conectado como "+user.email;
-    loadNews();
-    loadStats();
-  }
+function msg(t){
+$("message").textContent=t;
+$("message").classList.remove("hidden");
 }
-function resetForm(){$("newsForm").reset();$("newsId").value="";$("formTitle").textContent="Nova notícia";$("cancelEdit").classList.add("hidden")}
-async function loadNews(){const {data,error}=await db.from("news").select("*").order("created_at",{ascending:false});if(error){msg("Erro ao carregar: "+error.message);return}$("newsList").innerHTML="";if(!data.length){$("newsList").textContent="Ainda não há notícias.";return}data.forEach(n=>{const row=document.createElement("div");row.className="item";const info=document.createElement("div"),h=document.createElement("h3"),meta=document.createElement("div");h.textContent=n.title;meta.className="tag";meta.textContent=n.category+" • "+(n.status==="published"?"Publicado":"Rascunho");info.append(h,meta);const buttons=document.createElement("div");buttons.className="actions";const edit=document.createElement("button");edit.className="secondary";edit.textContent="Editar";edit.onclick=()=>{ $("newsId").value=n.id;$("title").value=n.title;$("category").value=n.category;$("image").value=n.image_url||"";$("content").value=n.content;$("formTitle").textContent="Editar notícia";$("cancelEdit").classList.remove("hidden");window.scrollTo({top:$("editor").offsetTop-10,behavior:"smooth"})};const del=document.createElement("button");del.className="danger";del.textContent="Excluir";del.onclick=async()=>{if(confirm('Excluir "'+n.title+'"?')){const {error}=await db.from("news").delete().eq("id",n.id);if(error)msg("Erro: "+error.message);else{msg("Notícia excluída.");
-loadNews();
-loadStats();}}};buttons.append(edit,del);row.append(info,buttons);$("newsList").append(row)})}
-async function save(status){clearMsg();const title=$("title").value.trim(),category=$("category").value,content=$("content").value.trim();if(!title||!category||!content){msg("Preencha título, categoria e conteúdo.");return}const payload={title,category,content,image_url:$("image").value.trim()||null,status,published_at:status==="published"?new Date().toISOString():null};const id=$("newsId").value;const result=id?await db.from("news").update(payload).eq("id",id):await db.from("news").insert(payload);if(result.error){msg("Erro ao salvar: "+result.error.message);return}msg(status==="published"?"Notícia publicada!":"Rascunho salvo!");resetForm();
+
+function clearMsg(){
+$("message").classList.add("hidden");
+}
+
+function sessionUI(user){
+$("loginArea").classList.toggle("hidden",!!user);
+$("userArea").classList.toggle("hidden",!user);
+$("editor").classList.toggle("hidden",!user);
+$("listArea").classList.toggle("hidden",!user);
+$("statsArea").classList.toggle("hidden",!user);
+
+if(user){
+$("who").textContent="Conectado como "+user.email;
 loadNews();
 loadStats();
-  async function loadStats(){
-
-  const {data,error}=await db
-    .from("news")
-    .select("title,views,status")
-    .eq("status","published");
-
-  if(error){
-    msg("Erro ao carregar estatísticas: "+error.message);
-    return;
-  }
-
-  const news=data || [];
-
-  const total=news.length;
-
-  const views=news.reduce(
-    (sum,n)=>sum+Number(n.views || 0),0
-  );
-
-  const average=total
-    ? Math.round(views/total)
-    : 0;
-
-  $("totalNews").textContent=
-    total.toLocaleString("pt-BR");
-
-  $("totalViews").textContent=
-    views.toLocaleString("pt-BR");
-
-  $("averageViews").textContent=
-    average.toLocaleString("pt-BR");
-
-  const ranking=$("topNews");
-  ranking.innerHTML="";
-
-  const top=[...news]
-    .sort((a,b)=>Number(b.views || 0)-Number(a.views || 0))
-    .slice(0,5);
-
-  if(!top.length){
-    ranking.textContent="Ainda não existem notícias publicadas.";
-    return;
-  }
-
-  top.forEach((n,index)=>{
-
-    const item=document.createElement("div");
-    item.className="item";
-
-    const name=document.createElement("h3");
-    name.textContent=(index+1)+". "+n.title;
-
-    const views=document.createElement("div");
-    views.className="tag";
-    views.textContent=
-      Number(n.views || 0).toLocaleString("pt-BR")+
-      " visualizações";
-
-    item.append(name,views);
-    ranking.appendChild(item);
-
-  });
 }
-$("loginBtn").onclick=async()=>{clearMsg();if(!configured){msg("Configuração pendente: insira a Project URL e a chave publishable/anon neste arquivo.");return}const {data,error}=await db.auth.signInWithPassword({email:$("email").value,password:$("password").value});if(error){msg("Falha no login: "+error.message);return}sessionUI(data.user)};
-$("logoutBtn").onclick=async()=>{await db.auth.signOut();sessionUI(null);resetForm();msg("Você saiu da conta.")};
-$("publishBtn").onclick=()=>save("published");$("draftBtn").onclick=()=>save("draft");$("cancelEdit").onclick=resetForm;
-(async()=>{if(!configured)msg("Configuração pendente: insira a Project URL e a chave publishable/anon do Supabase neste arquivo.");else{const {data}=await db.auth.getSession();sessionUI(data.session?.user||null)}})();
-</script></body></html>
+}
+
+function resetForm(){
+$("newsForm").reset();
+$("newsId").value="";
+$("formTitle").textContent="Nova notícia";
+$("cancelEdit").classList.add("hidden");
+}
+
+async function loadNews(){
+const {data,error}=await db
+.from("news")
+.select("*")
+.order("created_at",{ascending:false});
+
+if(error){
+msg("Erro ao carregar: "+error.message);
+return;
+}
+
+$("newsList").innerHTML="";
+
+if(!data.length){
+$("newsList").textContent="Ainda não há notícias.";
+return;
+}
+
+data.forEach(n=>{
+const row=document.createElement("div");
+row.className="item";
+
+const info=document.createElement("div");
+const h=document.createElement("h3");
+const meta=document.createElement("div");
+
+h.textContent=n.title;
+meta.className="tag";
+meta.textContent=n.category+" • "+
+(n.status==="published"?"Publicado":"Rascunho");
+
+info.append(h,meta);
+
+const buttons=document.createElement("div");
+buttons.className="actions";
+
+const edit=document.createElement("button");
+edit.className="secondary";
+edit.textContent="Editar";
+
+edit.onclick=()=>{
+$("newsId").value=n.id;
+$("title").value=n.title;
+$("category").value=n.category;
+$("image").value=n.image_url||"";
+$("content").value=n.content;
+$("formTitle").textContent="Editar notícia";
+$("cancelEdit").classList.remove("hidden");
+
+window.scrollTo({
+top:$("editor").offsetTop-10,
+behavior:"smooth"
+});
+};
+
+const del=document.createElement("button");
+del.className="danger";
+del.textContent="Excluir";
+
+del.onclick=async()=>{
+if(confirm('Excluir "'+n.title+'"?')){
+const {error}=await db
+.from("news")
+.delete()
+.eq("id",n.id);
+
+if(error){
+msg("Erro: "+error.message);
+}else{
+msg("Notícia excluída.");
+await loadNews();
+await loadStats();
+}
+}
+};
+
+buttons.append(edit,del);
+row.append(info,buttons);
+$("newsList").append(row);
+});
+}
+
+async function save(status){
+clearMsg();
+
+const title=$("title").value.trim();
+const category=$("category").value;
+const content=$("content").value.trim();
+
+if(!title||!category||!content){
+msg("Preencha título, categoria e conteúdo.");
+return;
+}
+
+const payload={
+title,
+category,
+content,
+image_url:$("image").value.trim()||null,
+status,
+published_at:status==="published"
+?new Date().toISOString():null
+};
+
+const id=$("newsId").value;
+
+const result=id
+?await db.from("news").update(payload).eq("id",id)
+:await db.from("news").insert(payload);
+
+if(result.error){
+msg("Erro ao salvar: "+result.error.message);
+return;
+}
+
+msg(status==="published"?"Notícia publicada!":"Rascunho salvo!");
+
+resetForm();
+await loadNews();
+await loadStats();
+}
+
+async function loadStats(){
+const {data,error}=await db
+.from("news")
+.select("title,views,status")
+.eq("status","published");
+
+if(error){
+msg("Erro ao carregar estatísticas: "+error.message);
+return;
+}
+
+const news=data||[];
+const total=news.length;
+
+const views=news.reduce(
+(sum,n)=>sum+Number(n.views||0),0
+);
+
+const average=total
+?Math.round(views/total)
+:0;
+
+$("totalNews").textContent=total.toLocaleString("pt-BR");
+$("totalViews").textContent=views.toLocaleString("pt-BR");
+$("averageViews").textContent=average.toLocaleString("pt-BR");
+
+const ranking=$("topNews");
+ranking.innerHTML="";
+
+const top=[...news]
+.sort((a,b)=>Number(b.views||0)-Number(a.views||0))
+.slice(0,5);
+
+if(!top.length){
+ranking.textContent="Ainda não existem notícias publicadas.";
+return;
+}
+
+top.forEach((n,index)=>{
+const item=document.createElement("div");
+item.className="item";
+
+const name=document.createElement("h3");
+name.textContent=(index+1)+". "+n.title;
+
+const viewsLabel=document.createElement("div");
+viewsLabel.className="tag";
+viewsLabel.textContent=
+Number(n.views||0).toLocaleString("pt-BR")+
+" visualizações";
+
+item.append(name,viewsLabel);
+ranking.appendChild(item);
+});
+}
+
+$("loginBtn").onclick=async()=>{
+clearMsg();
+
+if(!configured){
+msg("Configuração pendente.");
+return;
+}
+
+const {data,error}=await db.auth.signInWithPassword({
+email:$("email").value,
+password:$("password").value
+});
+
+if(error){
+msg("Falha no login: "+error.message);
+return;
+}
+
+sessionUI(data.user);
+};
+
+$("logoutBtn").onclick=async()=>{
+await db.auth.signOut();
+sessionUI(null);
+resetForm();
+msg("Você saiu da conta.");
+};
+
+$("publishBtn").onclick=()=>save("published");
+$("draftBtn").onclick=()=>save("draft");
+$("cancelEdit").onclick=resetForm;
+
+(async()=>{
+if(!configured){
+msg("Configuração pendente.");
+}else{
+const {data}=await db.auth.getSession();
+sessionUI(data.session?.user||null);
+}
+})();
+</script>
+</body>
+</html>
