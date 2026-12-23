@@ -1,142 +1,486 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Notícia | NOTÍCIA+</title>
+
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#f4f6f9;color:#142033;font-family:Arial,sans-serif}
-header{background:#101a2b;color:white;padding:20px 5%;font-size:25px;font-weight:bold}
-header span{color:#e64b35}
-main{max-width:850px;width:92%;margin:35px auto;background:white;padding:25px;border-radius:12px}
-a{color:#e64b35;text-decoration:none;font-weight:bold}
-  .share-button{
-  display:inline-block;
-  margin:15px 0;
-  padding:12px 18px;
-  background:#25D366;
-  color:white;
-  border-radius:8px;
-  font-weight:bold;
-  text-decoration:none;
+* {
+  box-sizing: border-box;
 }
-.share-button:hover{
-  background:#1da851;
+
+body {
+  margin: 0;
+  background: #f4f6f9;
+  color: #142033;
+  font-family: Arial, sans-serif;
 }
-img{width:100%;max-height:430px;object-fit:cover;border-radius:10px;margin-top:20px}
-h1{font-size:34px;line-height:1.2}
-.meta{color:#687386;font-size:13px;margin:15px 0}
-#content{font-size:18px;line-height:1.8;white-space:pre-wrap}
-.error{padding:25px;color:#687386}
-@media(max-width:550px){h1{font-size:26px}main{padding:18px}}
+
+header {
+  background: #101a2b;
+  color: white;
+  padding: 20px 5%;
+  font-size: 25px;
+  font-weight: bold;
+}
+
+header span {
+  color: #e64b35;
+}
+
+main {
+  max-width: 850px;
+  width: 92%;
+  margin: 35px auto;
+  background: white;
+  padding: 25px;
+  border-radius: 12px;
+}
+
+a {
+  color: #e64b35;
+  text-decoration: none;
+  font-weight: bold;
+}
+
+.share-button {
+  display: inline-block;
+  margin: 15px 0;
+  padding: 12px 18px;
+  background: #25D366;
+  color: white;
+  border-radius: 8px;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+.share-button:hover {
+  background: #1da851;
+}
+
+img {
+  width: 100%;
+  max-height: 430px;
+  object-fit: cover;
+  border-radius: 10px;
+  margin-top: 20px;
+}
+
+h1 {
+  font-size: 34px;
+  line-height: 1.2;
+}
+
+.meta {
+  color: #687386;
+  font-size: 13px;
+  margin: 15px 0;
+}
+
+#content {
+  font-size: 18px;
+  line-height: 1.8;
+  white-space: pre-wrap;
+}
+
+.error {
+  padding: 25px;
+  color: #687386;
+}
+
+/* COMENTÁRIOS */
+
+.comments-section {
+  margin-top: 45px;
+  padding-top: 25px;
+  border-top: 1px solid #e6eaf0;
+}
+
+.comments-section h2 {
+  font-size: 23px;
+  margin-bottom: 8px;
+}
+
+.comments-description {
+  color: #687386;
+  font-size: 14px;
+  line-height: 1.5;
+  margin-bottom: 22px;
+}
+
+.comment-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.comment-form input,
+.comment-form textarea {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #dce1e8;
+  border-radius: 8px;
+  font-family: Arial, sans-serif;
+  font-size: 14px;
+}
+
+.comment-form textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+
+.comment-form button {
+  background: #e64b35;
+  color: white;
+  border: none;
+  padding: 13px;
+  border-radius: 8px;
+  font-weight: bold;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.comment-form button:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+
+.comment-message {
+  font-size: 14px;
+  line-height: 1.5;
+  margin-top: 10px;
+}
+
+.comment-item {
+  border-bottom: 1px solid #e6eaf0;
+  padding: 17px 0;
+}
+
+.comment-name {
+  font-weight: bold;
+  font-size: 15px;
+}
+
+.comment-date {
+  font-size: 11px;
+  color: #8993a2;
+  margin-top: 4px;
+}
+
+.comment-text {
+  font-size: 14px;
+  line-height: 1.6;
+  margin-top: 10px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+@media(max-width:550px) {
+  h1 {
+    font-size: 26px;
+  }
+
+  main {
+    padding: 18px;
+  }
+}
 </style>
 </head>
+
 <body>
 
 <header>NOTÍCIA<span>+</span></header>
 
 <main id="article">
-<p>Carregando notícia...</p>
+  <p>Carregando notícia...</p>
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
-const SUPABASE_URL="https://ibkzuokhxqmcqwrpdnhi.supabase.co";
+const SUPABASE_URL =
+  "https://ibkzuokhxqmcqwrpdnhi.supabase.co";
 
-const SUPABASE_ANON_KEY="sb_publishable_RNECpXGR_ub0GfTVCVe23w_yAVRyzUh";
+const SUPABASE_ANON_KEY =
+  "sb_publishable_RNECpXGR_ub0GfTVCVe23w_yAVRyzUh";
 
-const db=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
-
-async function carregarNoticia(){
-  const id=new URLSearchParams(location.search).get("id");
-  const area=document.getElementById("article");
-
-  if(!id){
-    area.textContent="Notícia não encontrada.";
-    return;
-  }
-
-  const {data,error}=await db
-    .from("news")
-    .select("*")
-    .eq("id",id)
-    .eq("status","published")
-    .single();
-
-  if(error||!data){
-    area.textContent="Não foi possível encontrar esta notícia.";
-    return;
-  }
-
-  document.title=data.title+" | NOTÍCIA+";
-  // Registrar visualização da notícia
-const { error: viewError } = await db.rpc(
-  "increment_news_views",
-  { article_id: id }
+const db = supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_ANON_KEY
 );
 
-if (viewError) {
-  console.error("Erro ao registrar visualização:", viewError);
+async function carregarComentarios(id, lista) {
+  lista.textContent = "Carregando comentários...";
+
+  const { data, error } = await db
+    .from("comments")
+    .select("name, content, created_at")
+    .eq("news_id", id)
+    .eq("status", "approved")
+    .order("created_at", { ascending: false });
+
+  lista.innerHTML = "";
+
+  if (error) {
+    console.error("Erro ao carregar comentários:", error);
+    lista.textContent = "Não foi possível carregar os comentários.";
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    lista.textContent = "Ainda não há comentários publicados.";
+    return;
+  }
+
+  data.forEach(comment => {
+    const item = document.createElement("div");
+    item.className = "comment-item";
+
+    const name = document.createElement("div");
+    name.className = "comment-name";
+    name.textContent = comment.name;
+
+    const date = document.createElement("div");
+    date.className = "comment-date";
+
+    date.textContent = new Date(
+      comment.created_at
+    ).toLocaleString("pt-BR");
+
+    const content = document.createElement("div");
+    content.className = "comment-text";
+    content.textContent = comment.content;
+
+    item.append(name, date, content);
+    lista.appendChild(item);
+  });
 }
 
-  const voltar=document.createElement("a");
-  voltar.href="index.html";
-  voltar.textContent="← Voltar para notícias";
+function criarSecaoComentarios(id, area) {
+  const section = document.createElement("section");
+  section.className = "comments-section";
 
-  const categoria=document.createElement("div");
-  categoria.className="meta";
-  categoria.textContent=data.category;
+  const heading = document.createElement("h2");
+  heading.textContent = "Comentários";
 
-  const titulo=document.createElement("h1");
-  titulo.textContent=data.title;
+  const description = document.createElement("p");
+  description.className = "comments-description";
+  description.textContent =
+    "Compartilhe sua opinião sobre esta notícia. " +
+    "Seu comentário será analisado antes de ser publicado.";
 
-  const dataTexto=document.createElement("div");
-  dataTexto.className="meta";
-  dataTexto.textContent=data.published_at
+  const form = document.createElement("form");
+  form.className = "comment-form";
+
+  const name = document.createElement("input");
+  name.type = "text";
+  name.placeholder = "Seu nome";
+  name.maxLength = 40;
+  name.required = true;
+  name.autocomplete = "name";
+
+  const content = document.createElement("textarea");
+  content.placeholder = "Escreva seu comentário...";
+  content.maxLength = 1000;
+  content.required = true;
+
+  const button = document.createElement("button");
+  button.type = "submit";
+  button.textContent = "Enviar comentário";
+
+  const message = document.createElement("div");
+  message.className = "comment-message";
+  message.setAttribute("aria-live", "polite");
+
+  const listTitle = document.createElement("h3");
+  listTitle.textContent = "Comentários publicados";
+  listTitle.style.marginTop = "35px";
+
+  const list = document.createElement("div");
+
+  form.append(name, content, button);
+  section.append(
+    heading,
+    description,
+    form,
+    message,
+    listTitle,
+    list
+  );
+
+  area.appendChild(section);
+
+  carregarComentarios(id, list);
+
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    const author = name.value.trim();
+    const text = content.value.trim();
+
+    if (author.length < 2 || author.length > 40) {
+      message.style.color = "#c0392b";
+      message.textContent =
+        "O nome precisa ter entre 2 e 40 caracteres.";
+      return;
+    }
+
+    if (text.length < 3 || text.length > 1000) {
+      message.style.color = "#c0392b";
+      message.textContent =
+        "O comentário precisa ter entre 3 e 1000 caracteres.";
+      return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Enviando...";
+    message.textContent = "";
+
+    const { error } = await db
+      .from("comments")
+      .insert({
+        news_id: id,
+        name: author,
+        content: text,
+        status: "pending"
+      });
+
+    button.disabled = false;
+    button.textContent = "Enviar comentário";
+
+    if (error) {
+      console.error("Erro ao enviar comentário:", error);
+
+      message.style.color = "#c0392b";
+      message.textContent =
+        "Não foi possível enviar. Tente novamente.";
+
+      return;
+    }
+
+    form.reset();
+
+    message.style.color = "#218838";
+    message.textContent =
+      "Comentário enviado! Ele aparecerá depois da aprovação da redação.";
+  });
+}
+
+async function carregarNoticia() {
+  const id = new URLSearchParams(location.search).get("id");
+  const area = document.getElementById("article");
+
+  if (!id) {
+    area.textContent = "Notícia não encontrada.";
+    return;
+  }
+
+  const { data, error } = await db
+    .from("news")
+    .select("*")
+    .eq("id", id)
+    .eq("status", "published")
+    .single();
+
+  if (error || !data) {
+    area.textContent =
+      "Não foi possível encontrar esta notícia.";
+    return;
+  }
+
+  document.title = data.title + " | NOTÍCIA+";
+
+  // Registrar visualização
+  const { error: viewError } = await db.rpc(
+    "increment_news_views",
+    { article_id: id }
+  );
+
+  if (viewError) {
+    console.error(
+      "Erro ao registrar visualização:",
+      viewError
+    );
+  }
+
+  const voltar = document.createElement("a");
+  voltar.href = "index.html";
+  voltar.textContent = "← Voltar para notícias";
+
+  const categoria = document.createElement("div");
+  categoria.className = "meta";
+  categoria.textContent = data.category || "Notícia";
+
+  const titulo = document.createElement("h1");
+  titulo.textContent = data.title;
+
+  const dataTexto = document.createElement("div");
+  dataTexto.className = "meta";
+
+  dataTexto.textContent = data.published_at
     ? new Date(data.published_at).toLocaleDateString("pt-BR")
     : "";
 
-// Exibir contador de visualizações
-const visualizacoes = document.createElement("div");
-visualizacoes.className = "meta";
+  // Contador de visualizações
+  const visualizacoes = document.createElement("div");
+  visualizacoes.className = "meta";
 
-const totalViews = Number(data.views || 0) + (viewError ? 0 : 1);
+  const totalViews =
+    Number(data.views || 0) + (viewError ? 0 : 1);
 
-visualizacoes.textContent =
-  "👁 " + totalViews.toLocaleString("pt-BR") + " visualizações";
+  visualizacoes.textContent =
+    "👁 " + totalViews.toLocaleString("pt-BR") +
+    " visualizações";
 
-area.replaceChildren(
-  voltar,
-  categoria,
-  titulo,
-  dataTexto,
-  visualizacoes
-);
+  area.replaceChildren(
+    voltar,
+    categoria,
+    titulo,
+    dataTexto,
+    visualizacoes
+  );
+
+  // Compartilhamento no WhatsApp
   const compartilhar = document.createElement("a");
-compartilhar.className = "share-button";
-compartilhar.textContent = "WhatsApp | Compartilhar notícia";
-compartilhar.href = "https://wa.me/?text=" +
-  encodeURIComponent(data.title + " " + location.href);
-compartilhar.target = "_blank";
-compartilhar.rel = "noopener noreferrer";
 
-area.appendChild(compartilhar);
+  compartilhar.className = "share-button";
+  compartilhar.textContent =
+    "WhatsApp | Compartilhar notícia";
 
-  if(data.image_url){
-    const imagem=document.createElement("img");
-    imagem.src=data.image_url;
-    imagem.alt=data.title;
+  compartilhar.href = "https://wa.me/?text=" +
+    encodeURIComponent(data.title + " " + location.href);
+
+  compartilhar.target = "_blank";
+  compartilhar.rel = "noopener noreferrer";
+
+  area.appendChild(compartilhar);
+
+  // Imagem da notícia
+  if (data.image_url) {
+    const imagem = document.createElement("img");
+
+    imagem.src = data.image_url;
+    imagem.alt = data.title;
+
     area.appendChild(imagem);
   }
 
-  const texto=document.createElement("p");
-  texto.id="content";
-  texto.textContent=data.content;
+  // Texto da notícia
+  const texto = document.createElement("p");
+
+  texto.id = "content";
+  texto.textContent = data.content;
+
   area.appendChild(texto);
+
+  // Seção de comentários
+  criarSecaoComentarios(id, area);
 }
 
 carregarNoticia();
 </script>
+
 </body>
 </html>
