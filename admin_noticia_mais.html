@@ -99,6 +99,70 @@ function sessionUI(user){
 function resetForm(){$("newsForm").reset();$("newsId").value="";$("formTitle").textContent="Nova notícia";$("cancelEdit").classList.add("hidden")}
 async function loadNews(){const {data,error}=await db.from("news").select("*").order("created_at",{ascending:false});if(error){msg("Erro ao carregar: "+error.message);return}$("newsList").innerHTML="";if(!data.length){$("newsList").textContent="Ainda não há notícias.";return}data.forEach(n=>{const row=document.createElement("div");row.className="item";const info=document.createElement("div"),h=document.createElement("h3"),meta=document.createElement("div");h.textContent=n.title;meta.className="tag";meta.textContent=n.category+" • "+(n.status==="published"?"Publicado":"Rascunho");info.append(h,meta);const buttons=document.createElement("div");buttons.className="actions";const edit=document.createElement("button");edit.className="secondary";edit.textContent="Editar";edit.onclick=()=>{ $("newsId").value=n.id;$("title").value=n.title;$("category").value=n.category;$("image").value=n.image_url||"";$("content").value=n.content;$("formTitle").textContent="Editar notícia";$("cancelEdit").classList.remove("hidden");window.scrollTo({top:$("editor").offsetTop-10,behavior:"smooth"})};const del=document.createElement("button");del.className="danger";del.textContent="Excluir";del.onclick=async()=>{if(confirm('Excluir "'+n.title+'"?')){const {error}=await db.from("news").delete().eq("id",n.id);if(error)msg("Erro: "+error.message);else{msg("Notícia excluída.");loadNews()}}};buttons.append(edit,del);row.append(info,buttons);$("newsList").append(row)})}
 async function save(status){clearMsg();const title=$("title").value.trim(),category=$("category").value,content=$("content").value.trim();if(!title||!category||!content){msg("Preencha título, categoria e conteúdo.");return}const payload={title,category,content,image_url:$("image").value.trim()||null,status,published_at:status==="published"?new Date().toISOString():null};const id=$("newsId").value;const result=id?await db.from("news").update(payload).eq("id",id):await db.from("news").insert(payload);if(result.error){msg("Erro ao salvar: "+result.error.message);return}msg(status==="published"?"Notícia publicada!":"Rascunho salvo!");resetForm();loadNews()}
+  async function loadStats(){
+
+  const {data,error}=await db
+    .from("news")
+    .select("title,views,status")
+    .eq("status","published");
+
+  if(error){
+    msg("Erro ao carregar estatísticas: "+error.message);
+    return;
+  }
+
+  const news=data || [];
+
+  const total=news.length;
+
+  const views=news.reduce(
+    (sum,n)=>sum+Number(n.views || 0),0
+  );
+
+  const average=total
+    ? Math.round(views/total)
+    : 0;
+
+  $("totalNews").textContent=
+    total.toLocaleString("pt-BR");
+
+  $("totalViews").textContent=
+    views.toLocaleString("pt-BR");
+
+  $("averageViews").textContent=
+    average.toLocaleString("pt-BR");
+
+  const ranking=$("topNews");
+  ranking.innerHTML="";
+
+  const top=[...news]
+    .sort((a,b)=>Number(b.views || 0)-Number(a.views || 0))
+    .slice(0,5);
+
+  if(!top.length){
+    ranking.textContent="Ainda não existem notícias publicadas.";
+    return;
+  }
+
+  top.forEach((n,index)=>{
+
+    const item=document.createElement("div");
+    item.className="item";
+
+    const name=document.createElement("h3");
+    name.textContent=(index+1)+". "+n.title;
+
+    const views=document.createElement("div");
+    views.className="tag";
+    views.textContent=
+      Number(n.views || 0).toLocaleString("pt-BR")+
+      " visualizações";
+
+    item.append(name,views);
+    ranking.appendChild(item);
+
+  });
+}
 $("loginBtn").onclick=async()=>{clearMsg();if(!configured){msg("Configuração pendente: insira a Project URL e a chave publishable/anon neste arquivo.");return}const {data,error}=await db.auth.signInWithPassword({email:$("email").value,password:$("password").value});if(error){msg("Falha no login: "+error.message);return}sessionUI(data.user)};
 $("logoutBtn").onclick=async()=>{await db.auth.signOut();sessionUI(null);resetForm();msg("Você saiu da conta.")};
 $("publishBtn").onclick=()=>save("published");$("draftBtn").onclick=()=>save("draft");$("cancelEdit").onclick=resetForm;
