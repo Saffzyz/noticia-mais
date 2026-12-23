@@ -215,6 +215,12 @@ function renderNews(data) {
   }
 
   const featured = data[0];
+  heroMain.style.cursor = "pointer";
+
+heroMain.onclick = () => {
+  window.location.href = "noticia.html?id=" +
+    encodeURIComponent(featured.id);
+};
 
   heroCopy.querySelector("h1").textContent = featured.title;
 
