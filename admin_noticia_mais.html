@@ -83,7 +83,19 @@ const configured = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
 const $=id=>document.getElementById(id);
 function msg(t){$("message").textContent=t;$("message").classList.remove("hidden")}
 function clearMsg(){$("message").classList.add("hidden")}
-function sessionUI(user){$("loginArea").classList.toggle("hidden",!!user);$("userArea").classList.toggle("hidden",!user);$("editor").classList.toggle("hidden",!user);$("listArea").classList.toggle("hidden",!user);if(user){$("who").textContent="Conectado como "+user.email;loadNews()}}
+function sessionUI(user){
+  $("loginArea").classList.toggle("hidden",!!user);
+  $("userArea").classList.toggle("hidden",!user);
+  $("editor").classList.toggle("hidden",!user);
+  $("listArea").classList.toggle("hidden",!user);
+  $("statsArea").classList.toggle("hidden",!user);
+
+  if(user){
+    $("who").textContent="Conectado como "+user.email;
+    loadNews();
+    loadStats();
+  }
+}
 function resetForm(){$("newsForm").reset();$("newsId").value="";$("formTitle").textContent="Nova notícia";$("cancelEdit").classList.add("hidden")}
 async function loadNews(){const {data,error}=await db.from("news").select("*").order("created_at",{ascending:false});if(error){msg("Erro ao carregar: "+error.message);return}$("newsList").innerHTML="";if(!data.length){$("newsList").textContent="Ainda não há notícias.";return}data.forEach(n=>{const row=document.createElement("div");row.className="item";const info=document.createElement("div"),h=document.createElement("h3"),meta=document.createElement("div");h.textContent=n.title;meta.className="tag";meta.textContent=n.category+" • "+(n.status==="published"?"Publicado":"Rascunho");info.append(h,meta);const buttons=document.createElement("div");buttons.className="actions";const edit=document.createElement("button");edit.className="secondary";edit.textContent="Editar";edit.onclick=()=>{ $("newsId").value=n.id;$("title").value=n.title;$("category").value=n.category;$("image").value=n.image_url||"";$("content").value=n.content;$("formTitle").textContent="Editar notícia";$("cancelEdit").classList.remove("hidden");window.scrollTo({top:$("editor").offsetTop-10,behavior:"smooth"})};const del=document.createElement("button");del.className="danger";del.textContent="Excluir";del.onclick=async()=>{if(confirm('Excluir "'+n.title+'"?')){const {error}=await db.from("news").delete().eq("id",n.id);if(error)msg("Erro: "+error.message);else{msg("Notícia excluída.");loadNews()}}};buttons.append(edit,del);row.append(info,buttons);$("newsList").append(row)})}
 async function save(status){clearMsg();const title=$("title").value.trim(),category=$("category").value,content=$("content").value.trim();if(!title||!category||!content){msg("Preencha título, categoria e conteúdo.");return}const payload={title,category,content,image_url:$("image").value.trim()||null,status,published_at:status==="published"?new Date().toISOString():null};const id=$("newsId").value;const result=id?await db.from("news").update(payload).eq("id",id):await db.from("news").insert(payload);if(result.error){msg("Erro ao salvar: "+result.error.message);return}msg(status==="published"?"Notícia publicada!":"Rascunho salvo!");resetForm();loadNews()}
