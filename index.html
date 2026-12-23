@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -6,318 +7,801 @@
   <meta name="description" content="Notícia+ - informação, atualidade e análise.">
   <title>Notícia+ | Informação em destaque</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
   <style>
-    :root{--ink:#142033;--muted:#687386;--paper:#f4f6f9;--white:#fff;--accent:#e64b35;--line:#e6eaf0}
-    *{box-sizing:border-box} body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,Arial,sans-serif}
-    a{color:inherit;text-decoration:none}.wrap{width:min(1120px,92%);margin:auto}
-    .topline{background:#101a2b;color:#cbd3df;font-size:12px;padding:9px 0}
-    .topline .wrap{display:flex;justify-content:space-between;gap:12px}
-    header{background:var(--white);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
-    .head{display:flex;align-items:center;justify-content:space-between;padding:19px 0;gap:20px}
-    .logo{font-size:29px;font-weight:900;letter-spacing:-1.5px}.logo span{color:var(--accent)}
-    .tagline{font-size:12px;color:var(--muted);margin-top:3px}
-    nav{display:flex;gap:20px;flex-wrap:wrap;font-size:14px;font-weight:700}
-    nav a:hover,.category:hover{color:var(--accent)}
-    .search{display:flex;gap:7px}.search input{width:170px;padding:10px 12px;border:1px solid var(--line);border-radius:7px;font-size:13px}
-    .search button,.btn{border:0;border-radius:7px;background:var(--ink);color:#fff;padding:10px 13px;font-weight:700;cursor:pointer}
-    .breaking{background:var(--accent);color:white;padding:10px 0;font-size:13px}
-    .breaking b{margin-right:12px}
-    main{padding:30px 0 55px}
-    .section-title{display:flex;align-items:center;justify-content:space-between;margin:0 0 17px}
-    .section-title h2{font-size:19px;margin:0;letter-spacing:-.4px}.section-title small{color:var(--muted)}
-    .hero{display:grid;grid-template-columns:1.55fr 1fr;gap:18px;margin-bottom:34px}
-    .hero-main,.hero-side article,.card{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
-    .hero-main{position:relative;min-height:360px;display:flex;align-items:end;color:white;background:linear-gradient(0deg,rgba(8,15,27,.92),rgba(8,15,27,.02) 75%),url('https://images.unsplash.com/photo-1504711434969-e33886168f5c?auto=format&fit=crop&w=1400&q=85') center/cover}
-    .hero-copy{padding:28px;max-width:650px}.pill{display:inline-block;background:var(--accent);color:white;padding:5px 9px;border-radius:4px;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.7px}
-    .hero h1{font-size:clamp(27px,4vw,43px);line-height:1.08;margin:12px 0}.meta{font-size:12px;opacity:.8}
-    .hero-side{display:grid;gap:18px}.hero-side article{display:grid;grid-template-columns:42% 1fr;min-height:170px}
-    .thumb{background-size:cover;background-position:center;min-height:145px}
-    .side-copy{padding:16px}.side-copy h3{font-size:17px;line-height:1.25;margin:9px 0}
-    .label{font-size:10px;font-weight:800;color:var(--accent);text-transform:uppercase;letter-spacing:.7px}
-    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
-    .card img{width:100%;height:170px;object-fit:cover;display:block}.card-copy{padding:17px}
-    .card h3{font-size:18px;line-height:1.25;margin:8px 0}.card p{font-size:13px;color:var(--muted);line-height:1.5;margin:8px 0 12px}
-    .card .meta{color:var(--muted);opacity:1}
-    .empty{display:none;background:white;border:1px solid var(--line);padding:24px;border-radius:10px;color:var(--muted)}
-    .demo-note{font-size:12px;color:#7b8492;background:#fff7e9;border:1px solid #f3dfb8;padding:12px 14px;border-radius:8px;margin:0 0 22px}
-    footer{background:#101a2b;color:#d4dbe5;padding:30px 0;font-size:13px}
-    footer .foot{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
-    @media(max-width:800px){.head{align-items:flex-start;flex-wrap:wrap}.hero{grid-template-columns:1fr}.hero-main{min-height:330px}.grid{grid-template-columns:repeat(2,1fr)}nav{order:3;width:100%}}
-    @media(max-width:540px){.topline .wrap{display:block}.topline span:last-child{display:none}.search{width:100%}.search input{flex:1}.hero-side article{min-height:145px}.grid{grid-template-columns:1fr}.hero-copy{padding:20px}.hero-main{min-height:300px}}
+    :root {
+      --ink: #142033;
+      --muted: #687386;
+      --paper: #f4f6f9;
+      --white: #fff;
+      --accent: #e64b35;
+      --line: #e6eaf0;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: Inter, Arial, sans-serif;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .wrap {
+      width: min(1120px, 92%);
+      margin: auto;
+    }
+
+    .topline {
+      background: #101a2b;
+      color: #cbd3df;
+      font-size: 12px;
+      padding: 9px 0;
+    }
+
+    .topline .wrap {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    header {
+      background: var(--white);
+      border-bottom: 1px solid var(--line);
+      position: sticky;
+      top: 0;
+      z-index: 5;
+    }
+
+    .head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 19px 0;
+      gap: 20px;
+    }
+
+    .logo {
+      font-size: 29px;
+      font-weight: 900;
+      letter-spacing: -1.5px;
+    }
+
+    .logo span {
+      color: var(--accent);
+    }
+
+    .tagline {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    nav {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    nav a:hover,
+    .category:hover {
+      color: var(--accent);
+    }
+
+    .search {
+      display: flex;
+      gap: 7px;
+    }
+
+    .search input {
+      width: 170px;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      font-size: 13px;
+    }
+
+    .search button,
+    .btn {
+      border: 0;
+      border-radius: 7px;
+      background: var(--ink);
+      color: #fff;
+      padding: 10px 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .breaking {
+      background: var(--accent);
+      color: white;
+      padding: 10px 0;
+      font-size: 13px;
+    }
+
+    .breaking b {
+      margin-right: 12px;
+    }
+
+    main {
+      padding: 30px 0 55px;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 0 0 17px;
+    }
+
+    .section-title h2 {
+      font-size: 19px;
+      margin: 0;
+      letter-spacing: -.4px;
+    }
+
+    .section-title small {
+      color: var(--muted);
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 18px;
+      margin-bottom: 34px;
+    }
+
+    .hero-main,
+    .hero-side article,
+    .card {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .hero-main {
+      position: relative;
+      min-height: 360px;
+      display: flex;
+      align-items: end;
+      color: white;
+      background:
+        linear-gradient(0deg, rgba(8,15,27,.92), rgba(8,15,27,.02) 75%),
+        url('https://images.unsplash.com/photo-1504711434969-e33886168f5c?auto=format&fit=crop&w=1400&q=85')
+        center/cover;
+    }
+
+    .hero-copy {
+      padding: 28px;
+      max-width: 650px;
+    }
+
+    .pill {
+      display: inline-block;
+      background: var(--accent);
+      color: white;
+      padding: 5px 9px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: .7px;
+    }
+
+    .hero h1 {
+      font-size: clamp(27px, 4vw, 43px);
+      line-height: 1.08;
+      margin: 12px 0;
+    }
+
+    .meta {
+      font-size: 12px;
+      opacity: .8;
+    }
+
+    .hero-side {
+      display: grid;
+      gap: 18px;
+    }
+
+    .hero-side article {
+      display: grid;
+      grid-template-columns: 42% 1fr;
+      min-height: 170px;
+    }
+
+    .thumb {
+      background-size: cover;
+      background-position: center;
+      min-height: 145px;
+    }
+
+    .side-copy {
+      padding: 16px;
+    }
+
+    .side-copy h3 {
+      font-size: 17px;
+      line-height: 1.25;
+      margin: 9px 0;
+    }
+
+    .label {
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: .7px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .card {
+      cursor: pointer;
+      transition: transform .2s, box-shadow .2s;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 22px rgba(20,32,51,.09);
+    }
+
+    .card img {
+      width: 100%;
+      height: 170px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .card-copy {
+      padding: 17px;
+    }
+
+    .card h3 {
+      font-size: 18px;
+      line-height: 1.25;
+      margin: 8px 0;
+    }
+
+    .card p {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+      margin: 8px 0 12px;
+    }
+
+    .card .meta {
+      color: var(--muted);
+      opacity: 1;
+    }
+
+    .empty {
+      display: none;
+      background: white;
+      border: 1px solid var(--line);
+      padding: 24px;
+      border-radius: 10px;
+      color: var(--muted);
+    }
+
+    #maisLidas {
+      margin-top: 42px;
+    }
+
+    #maisLidas .card {
+      position: relative;
+    }
+
+    #maisLidas .card::before {
+      content: "MAIS LIDA";
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      z-index: 1;
+      background: var(--accent);
+      color: white;
+      padding: 5px 8px;
+      border-radius: 4px;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: .5px;
+    }
+
+    .demo-note {
+      font-size: 12px;
+      color: #7b8492;
+      background: #fff7e9;
+      border: 1px solid #f3dfb8;
+      padding: 12px 14px;
+      border-radius: 8px;
+      margin: 0 0 22px;
+    }
+
+    footer {
+      background: #101a2b;
+      color: #d4dbe5;
+      padding: 30px 0;
+      font-size: 13px;
+    }
+
+    footer .foot {
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    @media(max-width:800px) {
+      .head {
+        align-items: flex-start;
+        flex-wrap: wrap;
+      }
+
+      .hero {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-main {
+        min-height: 330px;
+      }
+
+      .grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      nav {
+        order: 3;
+        width: 100%;
+      }
+    }
+
+    @media(max-width:540px) {
+      .topline .wrap {
+        display: block;
+      }
+
+      .topline span:last-child {
+        display: none;
+      }
+
+      .search {
+        width: 100%;
+      }
+
+      .search input {
+        flex: 1;
+      }
+
+      .hero-side article {
+        min-height: 145px;
+      }
+
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-copy {
+        padding: 20px;
+      }
+
+      .hero-main {
+        min-height: 300px;
+      }
+    }
   </style>
 </head>
+
 <body>
-  <div class="topline"><div class="wrap"><span>INFORMAÇÃO • ATUALIDADE • ANÁLISE</span><span id="today"></span></div></div>
+
+  <div class="topline">
+    <div class="wrap">
+      <span>INFORMAÇÃO • ATUALIDADE • ANÁLISE</span>
+      <span id="today"></span>
+    </div>
+  </div>
+
   <header>
     <div class="wrap head">
-      <div><a class="logo" href="#">NOTÍCIA<span>+</span></a><div class="tagline">O que importa, em um só lugar.</div></div>
+
+      <div>
+        <a class="logo" href="#">NOTÍCIA<span>+</span></a>
+        <div class="tagline">O que importa, em um só lugar.</div>
+      </div>
+
       <nav aria-label="Categorias">
-        <a href="#ultimas" data-filter="Todas">Início</a><a href="#ultimas" data-filter="Brasil">Brasil</a>
-        <a href="#ultimas" data-filter="Mundo">Mundo</a><a href="#ultimas" data-filter="Esportes">Esportes</a>
-        <a href="#ultimas" data-filter="Tecnologia">Tecnologia</a><a href="#ultimas" data-filter="Cultura">Cultura</a>
+        <a href="#ultimas" data-filter="Todas">Início</a>
+        <a href="#ultimas" data-filter="Brasil">Brasil</a>
+        <a href="#ultimas" data-filter="Mundo">Mundo</a>
+        <a href="#ultimas" data-filter="Esportes">Esportes</a>
+        <a href="#ultimas" data-filter="Tecnologia">Tecnologia</a>
+        <a href="#ultimas" data-filter="Cultura">Cultura</a>
       </nav>
-      <form class="search" id="searchForm"><input id="searchInput" type="search" placeholder="Buscar notícias..." aria-label="Buscar notícias"><button>Buscar</button></form>
+
+      <form class="search" id="searchForm">
+        <input
+          id="searchInput"
+          type="search"
+          placeholder="Buscar notícias..."
+          aria-label="Buscar notícias"
+        >
+        <button>Buscar</button>
+      </form>
+
     </div>
   </header>
-  <div class="breaking"><div class="wrap"><b>GIRO DE NOTÍCIAS</b> Acompanhe os principais assuntos do dia no Notícia+.</div></div>
+
+  <div class="breaking">
+    <div class="wrap">
+      <b>GIRO DE NOTÍCIAS</b>
+      Acompanhe os principais assuntos do dia no Notícia+.
+    </div>
+  </div>
+
   <main class="wrap">
 
-    <div class="section-title"><h2>Em destaque</h2><small>Seleção da redação</small></div>
-    <section class="hero">
-  <article class="hero-main" id="heroMain">
-    <div class="hero-copy" id="heroCopy">
-      <span class="pill">Em destaque</span>
-      <h1>Carregando notícias...</h1>
+    <div class="section-title">
+      <h2>Em destaque</h2>
+      <small>Seleção da redação</small>
     </div>
-  </article>
 
-  <div class="hero-side" id="heroSide"></div>
-</section>
-  <section id="ultimas">
-  <div class="section-title">
-    <h2 id="listTitle">Últimas notícias</h2>
-    <small id="resultCount">Carregando...</small>
-  </div>
+    <section class="hero">
 
-  <div class="grid" id="newsGrid">
-    <p>Carregando publicações...</p>
-  </div>
+      <article class="hero-main" id="heroMain">
+        <div class="hero-copy" id="heroCopy">
+          <span class="pill">Em destaque</span>
+          <h1>Carregando notícias...</h1>
+        </div>
+      </article>
 
-  <div class="empty" id="empty">
-    Nenhuma notícia encontrada. Tente outro termo ou categoria.
-  </div>
-</section>
+      <div class="hero-side" id="heroSide"></div>
+
+    </section>
+
+    <section id="ultimas">
+
+      <div class="section-title">
+        <h2 id="listTitle">Últimas notícias</h2>
+        <small id="resultCount">Carregando...</small>
+      </div>
+
+      <div class="grid" id="newsGrid">
+        <p>Carregando publicações...</p>
+      </div>
+
+      <div class="empty" id="empty">
+        Nenhuma notícia encontrada. Tente outro termo ou categoria.
+      </div>
+
+    </section>
+
+    <!-- SEÇÃO MAIS LIDAS -->
+    <section id="maisLidas">
+
+      <div class="section-title">
+        <h2>🔥 Mais lidas</h2>
+        <small>As notícias mais acessadas</small>
+      </div>
+
+      <div class="grid" id="mostReadGrid">
+        <p>Carregando mais lidas...</p>
+      </div>
+
+    </section>
+
   </main>
-  <footer><div class="wrap foot"><div><div class="logo" style="color:#fff">NOTÍCIA<span>+</span></div><p>Informação com contexto. Um projeto independente em construção.</p></div><div>© <span id="year"></span> Notícia+. Projeto demonstrativo.</div></div></footer>
+
+  <footer>
+    <div class="wrap foot">
+
+      <div>
+        <div class="logo" style="color:#fff">
+          NOTÍCIA<span>+</span>
+        </div>
+        <p>Informação com contexto. Um projeto independente em construção.</p>
+      </div>
+
+      <div>
+        © <span id="year"></span> Notícia+. Projeto demonstrativo.
+      </div>
+
+    </div>
+  </footer>
+
   <script>
-   const SUPABASE_URL = "https://ibkzuokhxqmcqwrpdnhi.supabase.co";
+    const SUPABASE_URL = "https://ibkzuokhxqmcqwrpdnhi.supabase.co";
 
-// Copie a mesma chave publishable usada no admin_noticia_mais.html
-const SUPABASE_ANON_KEY ="sb_publishable_RNECpXGR_ub0GfTVCVe23w_yAVRyzUh";
+    // Chave publishable do Supabase
+    const SUPABASE_ANON_KEY =
+      "sb_publishable_RNECpXGR_ub0GfTVCVe23w_yAVRyzUh";
 
-const db = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_ANON_KEY
-);
+    const db = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_ANON_KEY
+    );
 
-const input = document.getElementById("searchInput");
-const empty = document.getElementById("empty");
-const count = document.getElementById("resultCount");
-const title = document.getElementById("listTitle");
-const grid = document.getElementById("newsGrid");
-const heroCopy = document.getElementById("heroCopy");
-const heroMain = document.getElementById("heroMain");
-const heroSide = document.getElementById("heroSide");
+    const input = document.getElementById("searchInput");
+    const empty = document.getElementById("empty");
+    const count = document.getElementById("resultCount");
+    const title = document.getElementById("listTitle");
+    const grid = document.getElementById("newsGrid");
+    const mostReadGrid = document.getElementById("mostReadGrid");
 
-let active = "Todas";
-let cards = [];
+    const heroCopy = document.getElementById("heroCopy");
+    const heroMain = document.getElementById("heroMain");
+    const heroSide = document.getElementById("heroSide");
 
-function safeImage(url) {
-  try {
-    const parsed = new URL(url);
-    return ["https:", "http:"].includes(parsed.protocol) ? url : "";
-  } catch {
-    return "";
-  }
-}
+    let active = "Todas";
+    let cards = [];
 
-function createCard(news) {
-  const card = document.createElement("article");
-  card.className = "card";
-  card.style.cursor = "pointer";
+    function safeImage(url) {
+      try {
+        const parsed = new URL(url);
 
-card.addEventListener("click", () => {
-  window.location.href = "noticia.html?id=" +
-    encodeURIComponent(news.id);
-});
-  card.dataset.category = news.category || "";
+        return ["https:", "http:"].includes(parsed.protocol)
+          ? url
+          : "";
 
-  const img = document.createElement("img");
-  img.alt = news.title || "Notícia";
+      } catch {
+        return "";
+      }
+    }
 
-  const imageUrl = safeImage(news.image_url);
-  if (imageUrl) {
-    img.src = imageUrl;
-  } else {
-    img.style.display = "none";
-  }
+    function createCard(news) {
+      const card = document.createElement("article");
 
-  const copy = document.createElement("div");
-  copy.className = "card-copy";
+      card.className = "card";
+      card.style.cursor = "pointer";
 
-  const label = document.createElement("div");
-  label.className = "label";
-  label.textContent = news.category || "Notícia";
+      card.addEventListener("click", () => {
+        window.location.href =
+          "noticia.html?id=" + encodeURIComponent(news.id);
+      });
 
-  const heading = document.createElement("h3");
-  heading.textContent = news.title;
+      card.dataset.category = news.category || "";
 
-  const paragraph = document.createElement("p");
-  paragraph.textContent = (news.content || "").slice(0, 160);
+      const img = document.createElement("img");
+      img.alt = news.title || "Notícia";
 
-  const meta = document.createElement("div");
-  meta.className = "meta";
-  meta.textContent = "NOTÍCIA+ • Publicado";
+      const imageUrl = safeImage(news.image_url);
 
-  copy.append(label, heading, paragraph, meta);
-  card.append(img, copy);
+      if (imageUrl) {
+        img.src = imageUrl;
+      } else {
+        img.style.display = "none";
+      }
 
-  return card;
-}
+      const copy = document.createElement("div");
+      copy.className = "card-copy";
 
-function createSideNews(news) {
-  const article = document.createElement("article");
-  article.style.cursor = "pointer";
+      const label = document.createElement("div");
+      label.className = "label";
+      label.textContent = news.category || "Notícia";
 
-article.addEventListener("click", () => {
-  window.location.href = "noticia.html?id=" +
-    encodeURIComponent(news.id);
-});
-  const thumb = document.createElement("div");
-  thumb.className = "thumb";
+      const heading = document.createElement("h3");
+      heading.textContent = news.title;
 
-  const imageUrl = safeImage(news.image_url);
-  if (imageUrl) {
-    thumb.style.backgroundImage = `url("${imageUrl}")`;
-  }
+      const paragraph = document.createElement("p");
+      paragraph.textContent =
+        (news.content || "").slice(0, 160);
 
-  const copy = document.createElement("div");
-  copy.className = "side-copy";
+      const meta = document.createElement("div");
+      meta.className = "meta";
+      meta.textContent = "NOTÍCIA+ • Publicado";
 
-  const label = document.createElement("div");
-  label.className = "label";
-  label.textContent = news.category || "Notícia";
+      copy.append(label, heading, paragraph, meta);
+      card.append(img, copy);
 
-  const heading = document.createElement("h3");
-  heading.textContent = news.title;
+      return card;
+    }
 
-  const meta = document.createElement("div");
-  meta.className = "meta";
-  meta.textContent = "NOTÍCIA+";
+    function createSideNews(news) {
+      const article = document.createElement("article");
 
-  copy.append(label, heading, meta);
-  article.append(thumb, copy);
+      article.style.cursor = "pointer";
 
-  return article;
-}
+      article.addEventListener("click", () => {
+        window.location.href =
+          "noticia.html?id=" + encodeURIComponent(news.id);
+      });
 
-function renderNews(data) {
-  grid.innerHTML = "";
-  heroSide.innerHTML = "";
+      const thumb = document.createElement("div");
+      thumb.className = "thumb";
 
-  if (!data.length) {
-    heroCopy.querySelector("h1").textContent =
-      "Nenhuma notícia publicada ainda.";
+      const imageUrl = safeImage(news.image_url);
 
-    empty.style.display = "block";
-    count.textContent = "0 matérias";
-    return;
-  }
+      if (imageUrl) {
+        thumb.style.backgroundImage = `url("${imageUrl}")`;
+      }
 
-  const featured = data[0];
-  heroMain.style.cursor = "pointer";
+      const copy = document.createElement("div");
+      copy.className = "side-copy";
 
-heroMain.onclick = () => {
-  window.location.href = "noticia.html?id=" +
-    encodeURIComponent(featured.id);
-};
+      const label = document.createElement("div");
+      label.className = "label";
+      label.textContent = news.category || "Notícia";
 
-  heroCopy.querySelector("h1").textContent = featured.title;
+      const heading = document.createElement("h3");
+      heading.textContent = news.title;
 
-  const heroLabel = heroCopy.querySelector(".pill");
-  heroLabel.textContent = featured.category || "Destaque";
+      const meta = document.createElement("div");
+      meta.className = "meta";
+      meta.textContent = "NOTÍCIA+";
 
-  const heroImage = safeImage(featured.image_url);
-  if (heroImage) {
-    heroMain.style.backgroundImage =
-      `linear-gradient(0deg,rgba(8,15,27,.92),rgba(8,15,27,.02) 75%),url("${heroImage}")`;
-  }
+      copy.append(label, heading, meta);
+      article.append(thumb, copy);
 
-  data.slice(1, 3).forEach(news => {
-    heroSide.appendChild(createSideNews(news));
-  });
+      return article;
+    }
 
-  cards = [];
+    function renderNews(data) {
+      grid.innerHTML = "";
+      heroSide.innerHTML = "";
+      mostReadGrid.innerHTML = "";
 
-  data.forEach(news => {
-    const card = createCard(news);
-    grid.appendChild(card);
-    cards.push(card);
-  });
+      if (!data.length) {
+        heroCopy.querySelector("h1").textContent =
+          "Nenhuma notícia publicada ainda.";
 
-  filterNews();
-}
+        empty.style.display = "block";
+        count.textContent = "0 matérias";
 
-function filterNews() {
-  const q = input.value.trim().toLocaleLowerCase("pt-BR");
-  let shown = 0;
+        mostReadGrid.innerHTML =
+          "<p>Nenhuma notícia disponível no momento.</p>";
 
-  cards.forEach(card => {
-    const category = card.dataset.category;
-    const text = card.innerText.toLocaleLowerCase("pt-BR");
+        return;
+      }
 
-    const visible =
-      (active === "Todas" || category === active) &&
-      (!q || text.includes(q));
+      // NOTÍCIA EM DESTAQUE
+      const featured = data[0];
 
-    card.style.display = visible ? "" : "none";
-    if (visible) shown++;
-  });
+      heroMain.style.cursor = "pointer";
 
-  empty.style.display = shown ? "none" : "block";
+      heroMain.onclick = () => {
+        window.location.href =
+          "noticia.html?id=" + encodeURIComponent(featured.id);
+      };
 
-  count.textContent =
-    shown + (shown === 1 ? " matéria" : " matérias");
+      heroCopy.querySelector("h1").textContent =
+        featured.title;
 
-  title.textContent =
-    active === "Todas" ? "Últimas notícias" : active;
-}
+      const heroLabel = heroCopy.querySelector(".pill");
+      heroLabel.textContent = featured.category || "Destaque";
 
-document.querySelectorAll("nav a[data-filter]").forEach(link => {
-  link.addEventListener("click", () => {
-    active = link.dataset.filter;
-    filterNews();
-  });
-});
+      const heroImage = safeImage(featured.image_url);
 
-document.getElementById("searchForm").addEventListener("submit", e => {
-  e.preventDefault();
-  filterNews();
-});
+      if (heroImage) {
+        heroMain.style.backgroundImage =
+          `linear-gradient(0deg,rgba(8,15,27,.92),rgba(8,15,27,.02) 75%),url("${heroImage}")`;
+      }
 
-input.addEventListener("input", filterNews);
+      // NOTÍCIAS LATERAIS
+      data.slice(1, 3).forEach(news => {
+        heroSide.appendChild(createSideNews(news));
+      });
 
-async function loadNews() {
-  grid.innerHTML = "<p>Carregando notícias...</p>";
+      // ÚLTIMAS NOTÍCIAS
+      cards = [];
 
-  const { data, error } = await db
-    .from("news")
-    .select("*")
-    .eq("status", "published")
-    .order("published_at", { ascending: false });
+      data.forEach(news => {
+        const card = createCard(news);
 
-  if (error) {
-    grid.textContent = "Erro ao carregar notícias: " + error.message;
-    console.error(error);
-    return;
-  }
+        grid.appendChild(card);
+        cards.push(card);
+      });
 
-  renderNews(data || []);
-}
+      // RANKING DAS 5 MAIS LIDAS
+      const mostRead = [...data]
+        .sort((a, b) => {
+          return Number(b.views || 0) - Number(a.views || 0);
+        })
+        .slice(0, 5);
 
-const now = new Date();
+      mostRead.forEach(news => {
+        const card = createCard(news);
+        mostReadGrid.appendChild(card);
+      });
 
-document.getElementById("today").textContent =
-  now.toLocaleDateString("pt-BR", {
-    weekday: "long",
-    day: "2-digit",
-    month: "long",
-    year: "numeric"
-  });
+      filterNews();
+    }
 
-document.getElementById("year").textContent = now.getFullYear();
+    function filterNews() {
+      const q = input.value.trim().toLocaleLowerCase("pt-BR");
 
-loadNews();
+      let shown = 0;
+
+      cards.forEach(card => {
+        const category = card.dataset.category;
+        const text = card.innerText.toLocaleLowerCase("pt-BR");
+
+        const visible =
+          (active === "Todas" || category === active) &&
+          (!q || text.includes(q));
+
+        card.style.display = visible ? "" : "none";
+
+        if (visible) shown++;
+      });
+
+      empty.style.display = shown ? "none" : "block";
+
+      count.textContent =
+        shown + (shown === 1 ? " matéria" : " matérias");
+
+      title.textContent =
+        active === "Todas" ? "Últimas notícias" : active;
+    }
+
+    // FILTROS DE CATEGORIA
+    document.querySelectorAll("nav a[data-filter]").forEach(link => {
+      link.addEventListener("click", () => {
+        active = link.dataset.filter;
+        filterNews();
+      });
+    });
+
+    // PESQUISA
+    document.getElementById("searchForm").addEventListener("submit", e => {
+      e.preventDefault();
+      filterNews();
+    });
+
+    input.addEventListener("input", filterNews);
+
+    // CARREGAR NOTÍCIAS
+    async function loadNews() {
+      grid.innerHTML = "<p>Carregando notícias...</p>";
+      mostReadGrid.innerHTML = "<p>Carregando mais lidas...</p>";
+
+      const { data, error } = await db
+        .from("news")
+        .select("*")
+        .eq("status", "published")
+        .order("published_at", { ascending: false });
+
+      if (error) {
+        grid.textContent =
+          "Erro ao carregar notícias: " + error.message;
+
+        mostReadGrid.textContent =
+          "Não foi possível carregar as mais lidas.";
+
+        console.error(error);
+        return;
+      }
+
+      renderNews(data || []);
+    }
+
+    // DATA ATUAL
+    const now = new Date();
+
+    document.getElementById("today").textContent =
+      now.toLocaleDateString("pt-BR", {
+        weekday: "long",
+        day: "2-digit",
+        month: "long",
+        year: "numeric"
+      });
+
+    document.getElementById("year").textContent =
+      now.getFullYear();
+
+    loadNews();
   </script>
+
 </body>
 </html>
