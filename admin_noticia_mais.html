@@ -15,6 +15,30 @@
 <label>Texto da notícia</label><textarea id="content" required placeholder="Escreva o conteúdo apurado..."></textarea>
 <div class="actions"><button class="primary" type="button" id="publishBtn">Publicar notícia</button><button class="secondary" type="button" id="draftBtn">Salvar rascunho</button><button class="secondary hidden" type="button" id="cancelEdit">Cancelar edição</button></div></form></section>
 <section id="listArea" class="panel hidden"><h2>Suas notícias</h2><p class="muted">Publicações e rascunhos da sua conta.</p><div id="newsList"></div></section>
+  <section id="statsArea" class="panel hidden">
+  <h2>Estatísticas do NOTÍCIA+</h2>
+  <p class="muted">Acompanhe o desempenho das suas publicações.</p>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <span>Notícias publicadas</span>
+      <strong id="totalNews">0</strong>
+    </div>
+
+    <div class="stat-card">
+      <span>Visualizações totais</span>
+      <strong id="totalViews">0</strong>
+    </div>
+
+    <div class="stat-card">
+      <span>Média por notícia</span>
+      <strong id="averageViews">0</strong>
+    </div>
+  </div>
+
+  <h2 style="margin-top:25px">🏆 Notícias mais lidas</h2>
+  <div id="topNews"></div>
+</section>
 </main>
 <script>
 
