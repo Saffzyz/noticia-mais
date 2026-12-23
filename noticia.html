@@ -70,6 +70,15 @@ async function carregarNoticia(){
   }
 
   document.title=data.title+" | NOTÍCIA+";
+  // Registrar visualização da notícia
+const { error: viewError } = await db.rpc(
+  "increment_news_views",
+  { article_id: id }
+);
+
+if (viewError) {
+  console.error("Erro ao registrar visualização:", viewError);
+}
 
   const voltar=document.createElement("a");
   voltar.href="index.html";
