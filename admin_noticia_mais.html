@@ -1,6 +1,36 @@
 <!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin | NOTÍCIA+</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  .stats-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:12px;
+  margin:20px 0;
+}
+
+.stat-card{
+  background:#f3f5f8;
+  padding:18px;
+  border-radius:10px;
+}
+
+.stat-card span{
+  display:block;
+  color:#687386;
+  font-size:12px;
+  margin-bottom:10px;
+}
+
+.stat-card strong{
+  font-size:25px;
+  color:#e64b35;
+}
+
+@media(max-width:550px){
+  .stats-grid{
+    grid-template-columns:1fr;
+  }
+}
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f3f5f8;color:#142033;font:16px Arial}header{background:#101a2b;color:white;padding:18px 5%;font-size:23px;font-weight:bold}header span{color:#e64b35}main{max-width:850px;width:92%;margin:28px auto}.panel{background:white;border:1px solid #e3e8ef;border-radius:12px;padding:22px;margin-bottom:18px}h1{font-size:25px;margin:0 0 8px}h2{font-size:19px;margin:0 0 15px}.muted{font-size:13px;color:#687386;line-height:1.5}label{display:block;font-size:13px;font-weight:bold;margin:14px 0 6px}input,textarea,select{width:100%;padding:12px;border:1px solid #d8dee8;border-radius:8px;font:inherit}textarea{min-height:160px}button{padding:11px 15px;border:0;border-radius:8px;font-weight:bold;cursor:pointer}.primary{background:#e64b35;color:white}.secondary{background:#e9edf3;color:#142033}.danger{background:#fff0ed;color:#b52f20}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}.hidden{display:none!important}.message{padding:12px;background:#edf5ff;border-radius:8px;margin-top:12px;font-size:13px;white-space:pre-wrap}.item{border-top:1px solid #e3e8ef;padding:14px 0;display:flex;justify-content:space-between;gap:12px;align-items:center}.item h3{font-size:15px;margin:0 0 5px}.tag{font-size:11px;color:#687386}@media(max-width:550px){.panel{padding:16px}.item{align-items:flex-start;flex-direction:column}}
 </style></head><body>
