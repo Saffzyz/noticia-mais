@@ -97,7 +97,22 @@ if (viewError) {
     ? new Date(data.published_at).toLocaleDateString("pt-BR")
     : "";
 
-  area.replaceChildren(voltar,categoria,titulo,dataTexto);
+// Exibir contador de visualizações
+const visualizacoes = document.createElement("div");
+visualizacoes.className = "meta";
+
+const totalViews = Number(data.views || 0) + (viewError ? 0 : 1);
+
+visualizacoes.textContent =
+  "👁 " + totalViews.toLocaleString("pt-BR") + " visualizações";
+
+area.replaceChildren(
+  voltar,
+  categoria,
+  titulo,
+  dataTexto,
+  visualizacoes
+);
   const compartilhar = document.createElement("a");
 compartilhar.className = "share-button";
 compartilhar.textContent = "WhatsApp | Compartilhar notícia";
